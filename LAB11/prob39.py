@@ -1,31 +1,31 @@
-import sys
-
-# allow recursion for strings up to 1000 characters
-sys.setrecursionlimit(5000)
-
-
-def count_char_recursive(s, c, i):
-    # base case: passed the last character
-    if i == len(s):
+def count_char_recursive(s, c):
+    # base case: empty string
+    if s == "":
         return 0
 
-    # 1 if the current character matches, otherwise 0
-    if s[i] == c:
-        match = 1
-    else:
-        match = 0
+    # base case: one character
+    if len(s) == 1:
+        if s == c:
+            return 1
+        return 0
 
-    # add the count for the remaining characters
-    return match + count_char_recursive(s, c, i + 1)
+    # split the string in half (keeps recursion shallow for long strings)
+    middle = len(s) // 2
+    left = s[:middle]
+    right = s[middle:]
+
+    # add the counts of both halves
+    return count_char_recursive(left, c) + count_char_recursive(right, c)
 
 
-# read both lines, remove only the line ending (keep spaces)
-lines = sys.stdin.read().split("\n")
-s = lines[0].rstrip("\r")
-c = lines[1].rstrip("\r") if len(lines) > 1 else ""
+s = input()
 
-# an empty target line means the character was a space
+# read the target; if the line is missing or empty, it was a space
+try:
+    c = input()
+except EOFError:
+    c = ""
 if c == "":
     c = " "
 
-print(count_char_recursive(s, c[0], 0))
+print(count_char_recursive(s, c[0]))
