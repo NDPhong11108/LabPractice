@@ -1,3 +1,7 @@
+import sys
+sys.setrecursionlimit(5000)
+
+
 def count_char_recursive(s, c):
     # base case: empty string has no characters to count
     if s == "":
