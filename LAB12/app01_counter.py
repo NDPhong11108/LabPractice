@@ -22,15 +22,17 @@ def build_app(root):
     root.configure(bg="#f5f7fa")
     count = tk.IntVar(master=root, value=START_VALUE)
     status = tk.StringVar(master=root, value="Click a button to try the counter.")
+    goal = tk.IntVar(master=root, value=TARGET)
+    goal_text = tk.StringVar(master=root, value=str(TARGET))
 
     def add(amount, message):
         """Add amount to the count and report progress toward TARGET."""
         before = count.get()
         count.set(before + amount)
-        if before < TARGET <= count.get():
-            status.set(f"Target reached: {TARGET} cups. Well done!")
-        elif count.get() >= TARGET:
-            status.set(f"Above your target of {TARGET} cups.")
+        if before < goal.get() <= count.get():
+            status.set(f"Target reached: {goal.get()} cups. Well done!")
+        elif count.get() >= goal.get():
+            status.set(f"Above your target of {goal.get()} cups.")
         else:
             status.set(message)
 
@@ -55,6 +57,18 @@ def build_app(root):
         count.set(START_VALUE)
         status.set("Back to the starting value.")
 
+    def set_goal(event=None):
+        """Read the goal textbox and use it as the new target."""
+        text = goal_text.get().strip()
+        if not text.isdigit() or int(text) < 1:
+            status.set("Enter a whole number of cups, 1 or more.")
+            return
+        goal.set(int(text))
+        if count.get() >= goal.get():
+            status.set(f"Goal set to {goal.get()} cups (already reached).")
+        else:
+            status.set(f"Goal set to {goal.get()} cups.")
+
     tk.Label(root, text=COUNTER_LABEL, font=("Arial", 16, "bold"),
              bg="#f5f7fa").pack(pady=(24, 8))
     tk.Label(root, textvariable=count, font=("Arial", 36, "bold"),
@@ -73,12 +87,22 @@ def build_app(root):
     reset_button = tk.Button(buttons_frame, text="Reset", width=9,
                              command=reset)
     reset_button.grid(row=0, column=3, padx=5)
+    goal_frame = tk.Frame(root, bg="#f5f7fa")
+    goal_frame.pack()
+    tk.Label(goal_frame, text="Goal (cups):", bg="#f5f7fa").grid(row=0, column=0)
+    goal_entry = tk.Entry(goal_frame, textvariable=goal_text, width=6)
+    goal_entry.grid(row=0, column=1, padx=5)
+    goal_entry.bind("<Return>", set_goal)
+    enter_button = tk.Button(goal_frame, text="Enter", command=set_goal)
+    enter_button.grid(row=0, column=2)
     tk.Label(root, textvariable=status, bg="#f5f7fa",
              wraplength=380).pack(pady=8)
     # TRY 3: add another button or a message when a target is reached.
     return {"count": count, "status": status, "plus": plus_button,
             "plus2": plus2_button, "minus": minus_button,
-            "reset": reset_button}
+            "reset": reset_button, "goal": goal,
+            "goal_text": goal_text, "goal_entry": goal_entry,
+            "enter": enter_button}
 
 
 if __name__ == "__main__":
